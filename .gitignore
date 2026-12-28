@@ -11,3 +11,5 @@ backend/uploads/*
 !backend/uploads/.htaccess
 
 .wrangler
+
+preview-shots
