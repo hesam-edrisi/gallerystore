@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { finalPrice, type Product } from '../../data/products'
+import { finalPrice, type Lang, type Product } from '../../data/products'
 import { useCatalog } from './catalog'
 
 export interface CartLine {
@@ -87,8 +87,11 @@ export function useCart(): CartState {
   return ctx
 }
 
-const formatter = new Intl.NumberFormat('fa-IR')
+const formatters: Record<Lang, Intl.NumberFormat> = {
+  fa: new Intl.NumberFormat('fa-IR'),
+  en: new Intl.NumberFormat('en-US'),
+}
 
-export const formatNumber = (value: number) => formatter.format(Math.round(value))
+export const formatNumber = (value: number, lang: Lang = 'fa') => formatters[lang].format(Math.round(value))
 
-export const money = (value: number) => `${formatNumber(value)} تومان`
+export const money = (value: number, lang: Lang = 'fa') => `${formatNumber(value, lang)} ${lang === 'en' ? 'Toman' : 'تومان'}`

@@ -3,29 +3,18 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { categoryList, finalPrice } from '../../data/products'
+import { categoryLabel, categoryList, finalPrice } from '../../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { Button, Container } from '../components/ui'
 import { formatNumber } from '../lib/cart'
 import { useCatalog } from '../lib/catalog'
 import { cx } from '../lib/cx'
-
-const priceOptions = [
-  { key: '', label: 'هر قیمتی' },
-  { key: '0-1000000', label: 'زیر ۱ میلیون تومان' },
-  { key: '1000000-3000000', label: '۱ تا ۳ میلیون تومان' },
-  { key: '3000000-', label: 'بالای ۳ میلیون تومان' },
-]
-const sortOptions = [
-  { key: 'featured', label: 'پیشنهاد گالری' },
-  { key: 'new', label: 'جدیدترین' },
-  { key: 'price-asc', label: 'قیمت، کم به زیاد' },
-  { key: 'price-desc', label: 'قیمت، زیاد به کم' },
-]
+import { useI18n } from '../lib/i18n'
 
 export function Shop() {
   const catalog = useCatalog()
   const products = catalog.products
+  const { c, lang } = useI18n()
   const [params, setParams] = useSearchParams()
   const [mobileOpen, setMobileOpen] = useState(false)
   const category = params.get('category') ?? ''
@@ -54,21 +43,21 @@ export function Shop() {
     return items
   }, [products, category, price, sort])
 
-  const title = categoryList.find((c) => c.key === category)?.label ?? 'همه‌ی محصولات'
+  const title = category ? categoryLabel(category, lang) : c.shop.all
   const activeCount = (category ? 1 : 0) + (price ? 1 : 0)
 
   const filters = (
     <div className="flex flex-col gap-8">
-      <FilterGroup label="دسته‌بندی">
-        {[{ key: '', label: 'همه' }, ...categoryList].map((c) => (
-          <FilterOption key={c.key} active={category === c.key} onClick={() => update({ category: c.key })}>
-            {c.label}
-            <span className="ms-auto text-[12.5px] tabular-nums text-faint">{formatNumber(c.key ? products.filter((p) => p.category === c.key).length : products.length)}</span>
+      <FilterGroup label={c.shop.category}>
+        {[{ key: '', label: c.shop.everything }, ...categoryList.map((cat) => ({ key: cat.key, label: lang === 'en' ? cat.labelEn : cat.label }))].map((cat) => (
+          <FilterOption key={cat.key} active={category === cat.key} onClick={() => update({ category: cat.key })}>
+            {cat.label}
+            <span className="ms-auto text-[12.5px] tabular-nums text-faint">{formatNumber(cat.key ? products.filter((p) => p.category === cat.key).length : products.length, lang)}</span>
           </FilterOption>
         ))}
       </FilterGroup>
-      <FilterGroup label="قیمت">
-        {priceOptions.map((p) => (
+      <FilterGroup label={c.shop.price}>
+        {c.shop.priceOptions.map((p) => (
           <FilterOption key={p.key} active={price === p.key} onClick={() => update({ price: p.key })}>
             {p.label}
           </FilterOption>
@@ -81,20 +70,21 @@ export function Shop() {
     <Container className="pt-10 sm:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] text-muted">فروشگاه</p>
+          <p className="text-[14px] text-muted">{c.shop.eyebrow}</p>
           <h1 className="font-display mt-2 text-[34px] sm:text-[46px]">
-            {title} <span className="text-[22px] font-normal text-faint">{formatNumber(list.length)}</span>
+            {title} <span className="text-[22px] font-normal text-faint">{formatNumber(list.length, lang)}</span>
           </h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)}>
             <SlidersHorizontal />
-            فیلترها{activeCount > 0 && ` (${formatNumber(activeCount)})`}
+            {c.shop.filters}
+            {activeCount > 0 && ` (${formatNumber(activeCount, lang)})`}
           </Button>
           <label className="relative">
-            <span className="sr-only">ترتیب نمایش</span>
+            <span className="sr-only">{c.shop.sort}</span>
             <select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-10 appearance-none rounded-[12px] border border-line-strong bg-transparent ps-4 pe-9 text-[14px] focus:border-fg focus:outline-none">
-              {sortOptions.map((s) => (
+              {c.shop.sortOptions.map((s) => (
                 <option key={s.key} value={s.key}>
                   {s.label}
                 </option>
@@ -123,9 +113,9 @@ export function Shop() {
           </motion.div>
           {list.length === 0 && (
             <div className="py-24 text-center">
-              <p className="font-display text-[28px]">در این محدوده چیزی نیست</p>
+              <p className="font-display text-[28px]">{c.shop.empty}</p>
               <Button variant="secondary" className="mt-6" onClick={() => update({ category: '', price: '' })}>
-                پاک کردن فیلترها
+                {c.shop.clear}
               </Button>
             </div>
           )}
@@ -144,14 +134,14 @@ export function Shop() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <p className="font-display text-[24px]">فیلترها</p>
-                <button type="button" aria-label="بستن" onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
+                <p className="font-display text-[24px]">{c.shop.filters}</p>
+                <button type="button" aria-label={c.nav.close} onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
                   <X className="size-5" />
                 </button>
               </div>
               <div className="mt-6">{filters}</div>
               <Button className="mt-8 w-full" onClick={() => setMobileOpen(false)}>
-                نمایش {formatNumber(list.length)} محصول
+                {c.shop.show(formatNumber(list.length, lang))}
               </Button>
             </motion.div>
           </motion.div>

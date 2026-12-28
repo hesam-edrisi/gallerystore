@@ -6,24 +6,28 @@ import seed from '../../backend/seed/products.json'
 
 export type Category = 'ceramics' | 'textiles' | 'lighting' | 'kitchen' | 'home'
 export type Badge = 'New' | 'Bestseller' | 'Low stock'
+export type Lang = 'fa' | 'en'
 
-export const categoryList: { key: Category; label: string }[] = [
-  { key: 'ceramics', label: 'سرامیک و سفال' },
-  { key: 'textiles', label: 'منسوجات' },
-  { key: 'lighting', label: 'روشنایی' },
-  { key: 'kitchen', label: 'آشپزخانه' },
-  { key: 'home', label: 'دکور خانه' },
+export const categoryList: { key: Category; label: string; labelEn: string }[] = [
+  { key: 'ceramics', label: 'سرامیک و سفال', labelEn: 'Ceramics' },
+  { key: 'textiles', label: 'منسوجات', labelEn: 'Textiles' },
+  { key: 'lighting', label: 'روشنایی', labelEn: 'Lighting' },
+  { key: 'kitchen', label: 'آشپزخانه', labelEn: 'Kitchen' },
+  { key: 'home', label: 'دکور خانه', labelEn: 'Home' },
 ]
 
-export const categoryLabel = (key: string) => categoryList.find((c) => c.key === key)?.label ?? key
+export const categoryLabel = (key: string, lang: Lang = 'fa') =>
+  (lang === 'en' ? categoryList.find((c) => c.key === key)?.labelEn : categoryList.find((c) => c.key === key)?.label) ?? key
 
-export const badgeLabel = (badge?: Badge | string | null) =>
-  badge === 'New' ? 'جدید' : badge === 'Bestseller' ? 'پرفروش' : badge === 'Low stock' ? 'موجودی کم' : ''
+export const badgeLabel = (badge?: Badge | string | null, lang: Lang = 'fa') => {
+  if (lang === 'en') return badge === 'New' || badge === 'Bestseller' || badge === 'Low stock' ? badge : ''
+  return badge === 'New' ? 'جدید' : badge === 'Bestseller' ? 'پرفروش' : badge === 'Low stock' ? 'موجودی کم' : ''
+}
 
-export const categories: { key: Category; label: string; image: string; blurb: string }[] = [
-  { key: 'ceramics', label: 'سرامیک و سفال', image: '/images/carafe.jpg', blurb: 'چرخ‌کاری و لعاب‌کاری با دست' },
-  { key: 'textiles', label: 'منسوجات', image: '/images/throw.jpg', blurb: 'کتان و پنبه‌ی شسته' },
-  { key: 'lighting', label: 'روشنایی', image: '/images/lamp.jpg', blurb: 'گرم، کم و آرام' },
+export const categories: { key: Category; label: string; labelEn: string; image: string; blurb: string; blurbEn: string }[] = [
+  { key: 'ceramics', label: 'سرامیک و سفال', labelEn: 'Ceramics', image: '/images/carafe.jpg', blurb: 'چرخ‌کاری و لعاب‌کاری با دست', blurbEn: 'Thrown and glazed by hand' },
+  { key: 'textiles', label: 'منسوجات', labelEn: 'Textiles', image: '/images/throw.jpg', blurb: 'کتان و پنبه‌ی شسته', blurbEn: 'Washed linen and cotton' },
+  { key: 'lighting', label: 'روشنایی', labelEn: 'Lighting', image: '/images/lamp.jpg', blurb: 'گرم، کم و آرام', blurbEn: 'Warm, low and quiet' },
 ]
 
 export interface Product {

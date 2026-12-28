@@ -1,39 +1,34 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react'
+import { Globe, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 
 import { FREE_SHIPPING_AT } from '../../data/products'
 import { money, useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
+import { useI18n } from '../lib/i18n'
 import { useTheme } from '../lib/theme'
 
-const links = [
-  { to: '/shop', label: 'فروشگاه' },
-  { to: '/shop?category=ceramics', label: 'سرامیک' },
-  { to: '/shop?category=textiles', label: 'منسوجات' },
-  { to: '/shop?category=lighting', label: 'روشنایی' },
-  { to: '/about', label: 'درباره ما' },
-]
-
 export function Logo({ className }: { className?: string }) {
+  const { c } = useI18n()
   return (
     <Link to="/" className={cx('inline-flex items-center gap-2', className)}>
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
         <path d="M9 4c0 4-3 5-3 10a6 6 0 0 0 12 0c0-5-3-6-3-10z" />
       </svg>
-      <span className="font-display text-[24px] leading-none">گالری</span>
+      <span className="font-display text-[24px] leading-none">{c.brand}</span>
     </Link>
   )
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme()
+  const { c } = useI18n()
   return (
     <button
       type="button"
-      aria-label={theme === 'dark' ? 'روشن کردن حالت روز' : 'روشن کردن حالت شب'}
-      title={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+      aria-label={theme === 'dark' ? c.nav.themeToLight : c.nav.themeToDark}
+      title={theme === 'dark' ? c.nav.themeTitleLight : c.nav.themeTitleDark}
       onClick={toggle}
       className={cx('grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2', className)}
     >
@@ -42,8 +37,26 @@ export function ThemeToggle({ className }: { className?: string }) {
   )
 }
 
+/** Persian / English switch in the header. */
+export function LanguageToggle({ className }: { className?: string }) {
+  const { lang, toggle, c } = useI18n()
+  return (
+    <button
+      type="button"
+      aria-label={c.nav.langAria}
+      title={c.nav.langAria}
+      onClick={toggle}
+      className={cx('inline-flex h-10 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium text-fg transition-colors hover:bg-surface-2', className)}
+    >
+      <Globe className="size-4" />
+      <span>{lang === 'fa' ? 'EN' : 'فا'}</span>
+    </button>
+  )
+}
+
 export function Nav() {
   const cart = useCart()
+  const { c, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
@@ -58,13 +71,11 @@ export function Nav() {
 
   return (
     <>
-      <div className="flex h-9 items-center justify-center bg-fg px-4 text-center text-[12.5px] text-bg">
-        ارسال رایگان برای خریدهای بالای {money(FREE_SHIPPING_AT)}
-      </div>
+      <div className="flex h-9 items-center justify-center bg-fg px-4 text-center text-[12.5px] text-bg">{c.nav.announcement(money(FREE_SHIPPING_AT, lang))}</div>
       <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur-xl' : 'bg-bg')}>
         <div className="mx-auto grid h-16 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
           <nav className="hidden items-center gap-1 lg:flex">
-            {links.map((l) => (
+            {c.nav.links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
@@ -79,25 +90,23 @@ export function Nav() {
               </NavLink>
             ))}
           </nav>
-          <button type="button" aria-label="منو" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control lg:hidden">
+          <button type="button" aria-label={c.nav.menu} onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-control lg:hidden">
             <Menu className="size-5" />
           </button>
 
           <Logo />
 
-          <div className="flex items-center justify-end gap-1">
-            <Link to="/about" className="hidden h-9 items-center rounded-[11px] px-3 text-[14px] text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex lg:hidden">
-              درباره ما
-            </Link>
+          <div className="flex items-center justify-end gap-0.5">
+            <LanguageToggle />
             <ThemeToggle />
             <button
               type="button"
-              aria-label={`سبد خرید، ${cart.count} کالا`}
+              aria-label={c.nav.bagAria(new Intl.NumberFormat(c.common.locale).format(cart.count))}
               onClick={() => cart.setOpen(true)}
               className="relative inline-flex h-10 items-center gap-2 rounded-control px-3 text-[14px] transition-colors hover:bg-surface-2"
             >
               <ShoppingBag className="size-5" />
-              <span className="hidden sm:inline">سبد خرید</span>
+              <span className="hidden sm:inline">{c.nav.bag}</span>
               <AnimatePresence>
                 {cart.count > 0 && (
                   <motion.span
@@ -107,7 +116,7 @@ export function Nav() {
                     exit={{ scale: 0.6, opacity: 0 }}
                     className="round grid min-w-5 place-items-center rounded-full bg-fg px-1.5 text-[11px] font-semibold tabular-nums text-bg"
                   >
-                    {new Intl.NumberFormat('fa-IR').format(cart.count)}
+                    {new Intl.NumberFormat(c.common.locale).format(cart.count)}
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -129,12 +138,12 @@ export function Nav() {
             >
               <div className="flex items-center justify-between">
                 <Logo />
-                <button type="button" aria-label="بستن" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
+                <button type="button" aria-label={c.nav.close} onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-control hover:bg-surface-2">
                   <X className="size-5" />
                 </button>
               </div>
               <ul className="mt-8 flex flex-col gap-1">
-                {links.map((l) => (
+                {c.nav.links.map((l) => (
                   <li key={l.to}>
                     <Link to={l.to} className="flex h-12 items-center rounded-control px-3 font-display text-[24px] hover:bg-surface-2">
                       {l.label}

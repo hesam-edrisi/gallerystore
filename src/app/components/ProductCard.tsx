@@ -5,28 +5,32 @@ import { Link } from 'react-router'
 import { badgeLabel, finalPrice, type Product } from '../../data/products'
 import { formatNumber, money, useCart } from '../lib/cart'
 import { cx } from '../lib/cx'
+import { useI18n } from '../lib/i18n'
 
 export function DiscountBadge({ discount, className }: { discount: number; className?: string }) {
+  const { lang } = useI18n()
   if (!discount || discount <= 0) return null
   return (
     <span className={cx('round inline-flex items-center rounded-full bg-accent px-2.5 py-1 text-[12px] font-semibold leading-none text-on-accent shadow-soft', className)}>
-      {formatNumber(discount)}٪ تخفیف
+      {lang === 'en' ? `${formatNumber(discount, lang)}% off` : `${formatNumber(discount, lang)}٪ تخفیف`}
     </span>
   )
 }
 
 export function Price({ product, className, size = 'md' }: { product: Pick<Product, 'price' | 'discount'>; className?: string; size?: 'md' | 'lg' }) {
+  const { lang } = useI18n()
   const hasDiscount = product.discount > 0
   return (
     <div className={cx('flex flex-col gap-0.5 tabular-nums', className)}>
-      <span className={cx(size === 'lg' ? 'text-[26px] font-semibold' : 'text-[15px]', hasDiscount && 'text-accent')}>{money(finalPrice(product))}</span>
-      {hasDiscount && <span className={cx('text-faint line-through', size === 'lg' ? 'text-[16px]' : 'text-[12.5px]')}>{money(product.price)}</span>}
+      <span className={cx(size === 'lg' ? 'text-[26px] font-semibold' : 'text-[15px]', hasDiscount && 'text-accent')}>{money(finalPrice(product), lang)}</span>
+      {hasDiscount && <span className={cx('text-faint line-through', size === 'lg' ? 'text-[16px]' : 'text-[12.5px]')}>{money(product.price, lang)}</span>}
     </div>
   )
 }
 
 export function ProductCard({ product, index = 0, priority }: { product: Product; index?: number; priority?: boolean }) {
   const cart = useCart()
+  const { c, lang } = useI18n()
   const [added, setAdded] = useState(false)
 
   function quickAdd(e: React.MouseEvent) {
@@ -60,7 +64,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
                   product.badge === 'Low stock' ? 'bg-accent-soft/95 text-accent' : 'bg-surface/90 text-fg',
                 )}
               >
-                {badgeLabel(product.badge)}
+                {badgeLabel(product.badge, lang)}
               </span>
             ) : (
               <span />
@@ -75,7 +79,7 @@ export function ProductCard({ product, index = 0, priority }: { product: Product
               added && 'bg-accent hover:bg-accent',
             )}
           >
-            {added ? 'به سبد اضافه شد' : 'افزودن به سبد خرید'}
+            {added ? c.card.added : c.card.add}
           </button>
         </div>
         <div className="mt-3.5 flex items-start justify-between gap-3">

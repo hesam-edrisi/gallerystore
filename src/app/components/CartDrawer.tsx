@@ -5,11 +5,13 @@ import { Link, useNavigate } from 'react-router'
 
 import { FREE_SHIPPING_AT, finalPrice } from '../../data/products'
 import { formatNumber, money, useCart } from '../lib/cart'
+import { useI18n } from '../lib/i18n'
 import { Button } from './ui'
 
 export function CartDrawer() {
   const cart = useCart()
   const navigate = useNavigate()
+  const { c, lang, dir } = useI18n()
 
   useEffect(() => {
     if (!cart.open) return
@@ -24,6 +26,7 @@ export function CartDrawer() {
 
   const remaining = Math.max(0, FREE_SHIPPING_AT - cart.subtotal)
   const progress = Math.min(1, cart.subtotal / FREE_SHIPPING_AT)
+  const slideFrom = dir === 'rtl' ? -40 : 40
 
   return (
     <AnimatePresence>
@@ -38,18 +41,18 @@ export function CartDrawer() {
         >
           <motion.aside
             role="dialog"
-            aria-label="سبد خرید شما"
-            initial={{ x: -40, opacity: 0 }}
+            aria-label={c.cart.dialogAria}
+            initial={{ x: slideFrom, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -40, opacity: 0 }}
+            exit={{ x: slideFrom, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-y-2 end-2 flex w-[calc(100%-16px)] max-w-[440px] flex-col rounded-dialog bg-bg shadow-drawer"
           >
             <header className="flex h-16 items-center justify-between border-b border-line px-6">
               <h2 className="font-display text-[22px]">
-                سبد خرید شما {cart.count > 0 && <span className="ms-1.5 font-sans text-[14px] font-normal text-muted">{formatNumber(cart.count)}</span>}
+                {c.cart.title} {cart.count > 0 && <span className="ms-1.5 font-sans text-[14px] font-normal text-muted">{formatNumber(cart.count, lang)}</span>}
               </h2>
-              <button type="button" aria-label="بستن" onClick={() => cart.setOpen(false)} className="grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2">
+              <button type="button" aria-label={c.nav.close} onClick={() => cart.setOpen(false)} className="grid size-10 place-items-center rounded-control transition-colors hover:bg-surface-2">
                 <X className="size-5" />
               </button>
             </header>
@@ -57,8 +60,8 @@ export function CartDrawer() {
             {cart.items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
                 <ShoppingBag className="size-6 text-faint" />
-                <p className="mt-4 font-display text-[24px]">هنوز چیزی اینجا نیست</p>
-                <p className="mt-1 text-[14px] text-muted">انتخاب خوب کمی وقت می‌برد.</p>
+                <p className="mt-4 font-display text-[24px]">{c.cart.emptyTitle}</p>
+                <p className="mt-1 text-[14px] text-muted">{c.cart.emptyBody}</p>
                 <Button
                   variant="secondary"
                   className="mt-6"
@@ -67,13 +70,13 @@ export function CartDrawer() {
                     navigate('/shop')
                   }}
                 >
-                  دیدن محصولات
+                  {c.cart.browse}
                 </Button>
               </div>
             ) : (
               <>
                 <div className="px-6 pt-5">
-                  <p className="text-[13px] text-muted">{remaining > 0 ? `${money(remaining)} تا ارسال رایگان` : 'ارسال رایگان فعال شد'}</p>
+                  <p className="text-[13px] text-muted">{remaining > 0 ? c.cart.remaining(money(remaining, lang)) : c.cart.unlocked}</p>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-[3px] bg-surface-2">
                     <motion.div className="h-full rounded-[3px] bg-fg" initial={false} animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
                   </div>
@@ -101,22 +104,22 @@ export function CartDrawer() {
                                 {item.option && <p className="text-[13px] text-muted">{item.option}</p>}
                               </div>
                               <div className="shrink-0 text-end tabular-nums">
-                                <p className={item.product.discount > 0 ? 'text-accent' : ''}>{money(finalPrice(item.product) * item.quantity)}</p>
-                                {item.product.discount > 0 && <p className="text-[12px] text-faint line-through">{money(item.product.price * item.quantity)}</p>}
+                                <p className={item.product.discount > 0 ? 'text-accent' : ''}>{money(finalPrice(item.product) * item.quantity, lang)}</p>
+                                {item.product.discount > 0 && <p className="text-[12px] text-faint line-through">{money(item.product.price * item.quantity, lang)}</p>}
                               </div>
                             </div>
                             <div className="mt-auto flex items-center justify-between">
                               <div className="grid h-9 grid-cols-[36px_32px_36px] items-center rounded-[11px] border border-line-strong text-[14px]">
-                                <button type="button" aria-label="کاهش" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity - 1)} className="h-full text-muted hover:text-fg">
+                                <button type="button" aria-label={c.cart.decrease} onClick={() => cart.setQuantity(item.slug, item.option, item.quantity - 1)} className="h-full text-muted hover:text-fg">
                                   −
                                 </button>
-                                <span className="text-center tabular-nums">{formatNumber(item.quantity)}</span>
-                                <button type="button" aria-label="افزایش" onClick={() => cart.setQuantity(item.slug, item.option, item.quantity + 1)} className="h-full text-muted hover:text-fg">
+                                <span className="text-center tabular-nums">{formatNumber(item.quantity, lang)}</span>
+                                <button type="button" aria-label={c.cart.increase} onClick={() => cart.setQuantity(item.slug, item.option, item.quantity + 1)} className="h-full text-muted hover:text-fg">
                                   +
                                 </button>
                               </div>
                               <button type="button" onClick={() => cart.remove(item.slug, item.option)} className="text-[13px] text-muted underline-offset-4 hover:text-fg hover:underline">
-                                حذف
+                                {c.cart.remove}
                               </button>
                             </div>
                           </div>
@@ -128,10 +131,10 @@ export function CartDrawer() {
 
                 <footer className="border-t border-line px-6 py-5">
                   <div className="flex items-center justify-between text-[15px]">
-                    <span className="text-muted">جمع کل</span>
-                    <span className="tabular-nums">{money(cart.subtotal)}</span>
+                    <span className="text-muted">{c.cart.subtotal}</span>
+                    <span className="tabular-nums">{money(cart.subtotal, lang)}</span>
                   </div>
-                  <p className="mt-1 text-[12.5px] text-faint">هزینه‌ی ارسال در مرحله‌ی پرداخت حساب می‌شود.</p>
+                  <p className="mt-1 text-[12.5px] text-faint">{c.cart.note}</p>
                   <Button
                     size="lg"
                     className="mt-4 w-full"
@@ -140,7 +143,7 @@ export function CartDrawer() {
                       navigate('/checkout')
                     }}
                   >
-                    ادامه‌ی خرید
+                    {c.cart.checkout}
                   </Button>
                 </footer>
               </>

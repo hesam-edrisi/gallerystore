@@ -9,10 +9,14 @@ import { Button, Container, Stepper } from '../components/ui'
 import { formatNumber, money, useCart } from '../lib/cart'
 import { useCatalog } from '../lib/catalog'
 import { cx } from '../lib/cx'
+import { useI18n } from '../lib/i18n'
+
+const viewStyles = [{}, { transform: 'scale(1.8)', transformOrigin: '50% 35%' }, { transform: 'scale(2.4)', transformOrigin: '50% 70%' }]
 
 export function Product() {
   const { slug } = useParams()
   const catalog = useCatalog()
+  const { c, lang } = useI18n()
   const product = slug ? catalog.bySlug(slug) : undefined
   const cart = useCart()
   const [option, setOption] = useState<string | undefined>(product?.options?.values[0])
@@ -29,22 +33,18 @@ export function Product() {
   }, [product])
 
   if (catalog.loading && !product) {
-    return <Container className="pt-24 text-center text-muted">در حال بارگذاری…</Container>
+    return <Container className="pt-24 text-center text-muted">{c.product.loading}</Container>
   }
   if (!product) return <Navigate to="/shop" replace />
 
   // One photo, three framings: a full view and two closer crops read as a
   // small gallery until you add real detail shots.
-  const views = [
-    { label: 'روبه‌رو', style: {} },
-    { label: 'جزئیات', style: { transform: 'scale(1.8)', transformOrigin: '50% 35%' } },
-    { label: 'بافت', style: { transform: 'scale(2.4)', transformOrigin: '50% 70%' } },
-  ]
+  const views = c.product.views.map((label, i) => ({ label, style: viewStyles[i] }))
   const related = catalog.products.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 4)
   const sections = [
-    { title: 'ویژگی‌ها', body: product.details.length ? product.details : ['—'] },
-    { title: 'جنس و نگهداری', body: [product.materials || '—'] },
-    { title: 'ارسال و بازگشت', body: [`ارسال ۲ تا ۴ روز کاری از کارگاه. رایگان برای خریدهای بالای ${money(FREE_SHIPPING_AT)}.`, 'بازگشت کالا تا ۳۰ روز، در صورت سالم بودن وسیله.'] },
+    { title: c.product.details, body: product.details.length ? product.details : ['—'] },
+    { title: c.product.materials, body: [product.materials || '—'] },
+    { title: c.product.shippingTitle, body: c.product.shipping(money(FREE_SHIPPING_AT, lang)) },
   ]
 
   function add() {
@@ -56,8 +56,8 @@ export function Product() {
   return (
     <Container className="pt-6 sm:pt-10">
       <Link to="/shop" className="inline-flex h-9 items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg">
-        <ArrowRight className="size-4" />
-        فروشگاه
+        <ArrowRight className="size-4 rotate-180 rtl:rotate-0" />
+        {c.product.back}
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -90,19 +90,19 @@ export function Product() {
               />
             </AnimatePresence>
             <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-              {product.badge ? <span className="rounded-[10px] bg-surface/90 px-2.5 py-1 text-[12px] font-medium backdrop-blur">{badgeLabel(product.badge)}</span> : <span />}
+              {product.badge ? <span className="rounded-[10px] bg-surface/90 px-2.5 py-1 text-[12px] font-medium backdrop-blur">{badgeLabel(product.badge, lang)}</span> : <span />}
               <DiscountBadge discount={product.discount} />
             </div>
           </div>
         </div>
 
         <div className="lg:pt-4">
-          <p className="text-[14px] text-muted">{categoryLabel(product.category)}</p>
+          <p className="text-[14px] text-muted">{categoryLabel(product.category, lang)}</p>
           <h1 className="font-display mt-2 text-[34px] leading-[1.25] sm:text-[46px]">{product.name}</h1>
           <Price product={product} size="lg" className="mt-4 items-start" />
           {product.discount > 0 && (
             <p className="mt-2 text-[13px] text-accent">
-              {formatNumber(product.discount)}٪ تخفیف — {money(product.price - finalPrice(product))} صرفه‌جویی
+              {c.product.save(formatNumber(product.discount, lang), money(product.price - finalPrice(product), lang))}
             </p>
           )}
           <p className="mt-6 text-pretty text-[16px] leading-relaxed text-muted">{product.description}</p>
@@ -134,14 +134,14 @@ export function Product() {
               {added ? (
                 <>
                   <Check />
-                  به سبد اضافه شد
+                  {c.product.added}
                 </>
               ) : (
-                `افزودن به سبد خرید — ${money(finalPrice(product) * quantity)}`
+                c.product.addFor(money(finalPrice(product) * quantity, lang))
               )}
             </Button>
           </div>
-          <p className="mt-3 text-[13px] text-faint">ارسال رایگان بالای {money(FREE_SHIPPING_AT)}. ۳۰ روز ضمانت بازگشت.</p>
+          <p className="mt-3 text-[13px] text-faint">{c.product.freeNote(money(FREE_SHIPPING_AT, lang))}</p>
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
             {sections.map((s, i) => {
@@ -172,7 +172,7 @@ export function Product() {
 
       {related.length > 0 && (
         <section className="pt-24 sm:pt-32">
-          <h2 className="font-display text-[28px] sm:text-[38px]">شاید این‌ها را هم دوست داشته باشید</h2>
+          <h2 className="font-display text-[28px] sm:text-[38px]">{c.product.related}</h2>
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
             {related.map((p, i) => (
               <ProductCard key={p.slug} product={p} index={i} />

@@ -7,6 +7,7 @@ import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
 import { CartProvider } from './lib/cart'
 import { CatalogProvider } from './lib/catalog'
+import { LangProvider } from './lib/i18n'
 import { ThemeProvider } from './lib/theme'
 import { About } from './pages/About'
 import { Admin } from './pages/Admin'
@@ -68,13 +69,15 @@ function Shell() {
 export function App() {
   return (
     <BrowserRouter>
-      <ThemeProvider>
-        <CatalogProvider>
-          <CartProvider>
-            <Shell />
-          </CartProvider>
-        </CatalogProvider>
-      </ThemeProvider>
+      <LangProvider>
+        <ThemeProvider>
+          <CatalogProvider>
+            <CartProvider>
+              <Shell />
+            </CartProvider>
+          </CatalogProvider>
+        </ThemeProvider>
+      </LangProvider>
     </BrowserRouter>
   )
 }

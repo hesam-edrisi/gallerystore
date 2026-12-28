@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { cx } from '../lib/cx'
+import { useI18n } from '../lib/i18n'
 
 type Variant = 'primary' | 'secondary' | 'ghost'
 type Size = 'md' | 'lg' | 'sm'
@@ -74,13 +75,14 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
 }
 
 export function Stepper({ value, onChange, min = 1, className }: { value: number; onChange: (v: number) => void; min?: number; className?: string }) {
+  const { c } = useI18n()
   return (
     <div className={cx('grid h-12 grid-cols-[48px_1fr_48px] items-center rounded-control border border-line-strong text-[15px]', className)}>
-      <button type="button" aria-label="کاهش تعداد" onClick={() => onChange(Math.max(min, value - 1))} className="h-full rounded-s-control text-muted transition-colors hover:text-fg">
+      <button type="button" aria-label={c.product.decrease} onClick={() => onChange(Math.max(min, value - 1))} className="h-full rounded-s-control text-muted transition-colors hover:text-fg">
         −
       </button>
-      <span className="text-center tabular-nums">{new Intl.NumberFormat('fa-IR').format(value)}</span>
-      <button type="button" aria-label="افزایش تعداد" onClick={() => onChange(value + 1)} className="h-full rounded-e-control text-muted transition-colors hover:text-fg">
+      <span className="text-center tabular-nums">{new Intl.NumberFormat(c.common.locale).format(value)}</span>
+      <button type="button" aria-label={c.product.increase} onClick={() => onChange(value + 1)} className="h-full rounded-e-control text-muted transition-colors hover:text-fg">
         +
       </button>
     </div>

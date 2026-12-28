@@ -7,12 +7,17 @@ import { ProductCard } from '../components/ProductCard'
 import { ButtonLink, Container, Reveal, SectionTitle } from '../components/ui'
 import { money } from '../lib/cart'
 import { useCatalog } from '../lib/catalog'
+import { useI18n } from '../lib/i18n'
 
 const ease = [0.22, 1, 0.36, 1] as const
+const forwardArrow = 'rotate-180 rtl:rotate-0'
 
 export function Home() {
   const catalog = useCatalog()
+  const { c, lang } = useI18n()
   const hero = catalog.bySlug('pour-over-carafe') ?? catalog.featured[0] ?? catalog.products[0]
+  const promises = c.home.promises(money(FREE_SHIPPING_AT, lang))
+  const promiseIcons = [Truck, RefreshCcw, Leaf]
 
   return (
     <>
@@ -22,15 +27,16 @@ export function Home() {
           <div className="grid items-end gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
             <div className="pb-4">
               <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }} className="text-[14px] text-muted">
-                مجموعه‌ی پاییز
+                {c.home.eyebrow}
               </motion.p>
               <h1 className="font-display mt-4 text-[46px] leading-[1.25] sm:text-[64px] lg:text-[76px]">
-                {['اشیایی برای', 'صبح‌های آرام'].map((line, i) => (
-                  <span key={line} className="block overflow-hidden pb-[0.18em] -mb-[0.18em]">
+                {[c.home.line1, c.home.line2].map((line, i) => (
+                  <span key={i} className="block overflow-hidden pb-[0.18em] -mb-[0.18em]">
                     <motion.span className="block" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.1 + i * 0.12, ease }}>
                       {i === 1 ? (
                         <>
-                          صبح‌های <em className="not-italic text-accent">آرام</em>
+                          {line}
+                          <em className="not-italic text-accent">{c.home.accent}</em>
                         </>
                       ) : (
                         line
@@ -40,15 +46,15 @@ export function Home() {
                 ))}
               </h1>
               <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.45, ease }} className="mt-6 max-w-md text-[17px] leading-relaxed text-muted">
-                سرامیک، کتان و نور؛ ساخته‌شده در دسته‌های کوچک به دست هنرمندانی که می‌شناسیم. چیزهایی که هرچه بیشتر نگه‌شان دارید، بهتر می‌شوند.
+                {c.home.intro}
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55, ease }} className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink to="/shop" size="lg" className="w-full sm:w-auto">
-                  دیدن مجموعه
-                  <ArrowLeft />
+                  {c.home.shopCta}
+                  <ArrowLeft className={forwardArrow} />
                 </ButtonLink>
                 <ButtonLink to="/about" size="lg" variant="secondary" className="w-full sm:w-auto">
-                  کارگاه ما
+                  {c.home.studioCta}
                 </ButtonLink>
               </motion.div>
             </div>
@@ -58,7 +64,7 @@ export function Home() {
               transition={{ duration: 1.1, delay: 0.2, ease }}
               className="image-frame relative aspect-[4/3] rounded-[32px] lg:aspect-[5/4]"
             >
-              <img src="/images/hero.jpg" alt="کاراف سرامیکی و ماگ‌ها روی پارچه‌ی کتان در نور صبح" className="size-full object-cover" fetchPriority="high" />
+              <img src="/images/hero.jpg" alt={c.home.heroAlt} className="size-full object-cover" fetchPriority="high" />
               {hero && (
                 <Link
                   to={`/product/${hero.slug}`}
@@ -70,11 +76,11 @@ export function Home() {
                   <span>
                     <span className="block font-medium">{hero.name}</span>
                     <span className="flex items-center gap-2 text-muted">
-                      {money(finalPrice(hero))}
-                      {hero.discount > 0 && <s className="text-faint">{money(hero.price)}</s>}
+                      {money(finalPrice(hero), lang)}
+                      {hero.discount > 0 && <s className="text-faint">{money(hero.price, lang)}</s>}
                     </span>
                   </span>
-                  <ArrowLeft className="size-4 text-muted" />
+                  <ArrowLeft className={`size-4 text-muted ${forwardArrow}`} />
                 </Link>
               )}
             </motion.div>
@@ -87,12 +93,12 @@ export function Home() {
         <Container>
           <Reveal>
             <SectionTitle
-              eyebrow="تازه‌ها"
-              title="تازه رسیده‌ها"
+              eyebrow={c.home.newEyebrow}
+              title={c.home.newTitle}
               action={
                 <Link to="/shop" className="hidden items-center gap-1.5 text-[14px] text-muted transition-colors hover:text-fg sm:inline-flex">
-                  دیدن همه
-                  <ArrowLeft className="size-4" />
+                  {c.home.viewAll}
+                  <ArrowLeft className={`size-4 ${forwardArrow}`} />
                 </Link>
               }
             />
@@ -109,22 +115,26 @@ export function Home() {
       <section className="pt-24 sm:pt-32">
         <Container>
           <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
-            {categories.map((c, i) => (
-              <Reveal key={c.key} delay={i * 0.08}>
-                <Link to={`/shop?category=${c.key}`} className="group image-frame relative block aspect-[4/5] rounded-image">
-                  <img src={c.image} alt={c.label} className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
-                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-[18px] bg-surface/90 p-4 backdrop-blur">
-                    <div>
-                      <p className="font-display text-[24px] leading-none">{c.label}</p>
-                      <p className="mt-1.5 text-[13px] text-muted">{c.blurb}</p>
+            {categories.map((cat, i) => {
+              const label = lang === 'en' ? cat.labelEn : cat.label
+              const blurb = lang === 'en' ? cat.blurbEn : cat.blurb
+              return (
+                <Reveal key={cat.key} delay={i * 0.08}>
+                  <Link to={`/shop?category=${cat.key}`} className="group image-frame relative block aspect-[4/5] rounded-image">
+                    <img src={cat.image} alt={label} className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
+                    <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-[18px] bg-surface/90 p-4 backdrop-blur">
+                      <div>
+                        <p className="font-display text-[24px] leading-none">{label}</p>
+                        <p className="mt-1.5 text-[13px] text-muted">{blurb}</p>
+                      </div>
+                      <span className="grid size-10 place-items-center rounded-[12px] bg-fg text-bg transition-transform group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5">
+                        <ArrowLeft className={`size-4 ${forwardArrow}`} />
+                      </span>
                     </div>
-                    <span className="grid size-10 place-items-center rounded-[12px] bg-fg text-bg transition-transform group-hover:-translate-x-0.5">
-                      <ArrowLeft className="size-4" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
+                  </Link>
+                </Reveal>
+              )
+            })}
           </div>
         </Container>
       </section>
@@ -134,16 +144,14 @@ export function Home() {
         <Container>
           <div className="grid items-center gap-10 rounded-[32px] bg-surface-2/60 p-5 sm:p-8 lg:grid-cols-2 lg:gap-16 lg:p-12">
             <Reveal className="image-frame aspect-[4/3] rounded-image">
-              <img src="/images/lookbook.jpg" alt="گوشه‌ای آفتابی با پتوی کتان و آباژور برنجی" className="size-full object-cover" loading="lazy" />
+              <img src="/images/lookbook.jpg" alt={c.home.editorialAlt} className="size-full object-cover" loading="lazy" />
             </Reveal>
             <Reveal delay={0.1} className="lg:ps-8">
-              <p className="text-[14px] text-muted">کارگاه</p>
-              <h2 className="font-display mt-3 text-balance text-[32px] leading-[1.35] sm:text-[42px]">آرام ساخته می‌شود، در اتاق‌هایی که شبیه خانه‌ی شماست</h2>
-              <p className="mt-5 text-pretty text-[16px] leading-relaxed text-muted">
-                هر قطعه با گفت‌وگو با هنرمندی شروع می‌شود که سال‌هاست با او کار می‌کنیم. کم می‌خریم، منصفانه می‌پردازیم و فقط چیزی را عرضه می‌کنیم که خودمان نگه می‌داریم.
-              </p>
+              <p className="text-[14px] text-muted">{c.home.editorialEyebrow}</p>
+              <h2 className="font-display mt-3 text-balance text-[32px] leading-[1.35] sm:text-[42px]">{c.home.editorialTitle}</h2>
+              <p className="mt-5 text-pretty text-[16px] leading-relaxed text-muted">{c.home.editorialBody}</p>
               <ButtonLink to="/about" variant="secondary" className="mt-8">
-                آشنایی با گالری
+                {c.home.editorialCta}
               </ButtonLink>
             </Reveal>
           </div>
@@ -154,7 +162,7 @@ export function Home() {
       <section className="pt-24 sm:pt-32">
         <Container>
           <Reveal>
-            <SectionTitle eyebrow="محبوب از یک دلیل" title="پرفروش‌ها" />
+            <SectionTitle eyebrow={c.home.bestEyebrow} title={c.home.bestTitle} />
           </Reveal>
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6">
             {catalog.featured.slice(0, 6).map((p, i) => (
@@ -163,7 +171,7 @@ export function Home() {
           </div>
           <div className="mt-12 flex justify-center">
             <ButtonLink to="/shop" variant="secondary" size="lg">
-              دیدن همه‌ی محصولات
+              {c.home.bestCta}
             </ButtonLink>
           </div>
         </Container>
@@ -173,23 +181,22 @@ export function Home() {
       <section className="pt-24 sm:pt-32">
         <Container>
           <ul className="grid gap-4 border-y border-line py-10 sm:grid-cols-3">
-            {[
-              { icon: Truck, title: `ارسال رایگان بالای ${money(FREE_SHIPPING_AT)}`, body: 'بسته‌بندی بازیافتی و ارسال بی‌آسیب به محیط.' },
-              { icon: RefreshCcw, title: '۳۰ روز ضمانت بازگشت', body: 'نظرتان عوض شد؟ بدون پرسش و پاسخ.' },
-              { icon: Leaf, title: 'ساخت در دسته‌های کوچک', body: 'به دست هنرمندانی که نامشان را می‌دانیم.' },
-            ].map(({ icon: Icon, title, body }, i) => (
-              <Reveal key={title} delay={i * 0.08}>
-                <li className="flex items-start gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface-2 text-fg">
-                    <Icon className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-[15px] font-medium">{title}</p>
-                    <p className="mt-0.5 text-[14px] text-muted">{body}</p>
-                  </div>
-                </li>
-              </Reveal>
-            ))}
+            {promises.map(({ title, body }, i) => {
+              const Icon = promiseIcons[i]
+              return (
+                <Reveal key={title} delay={i * 0.08}>
+                  <li className="flex items-start gap-4">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface-2 text-fg">
+                      <Icon className="size-4.5" />
+                    </span>
+                    <div>
+                      <p className="text-[15px] font-medium">{title}</p>
+                      <p className="mt-0.5 text-[14px] text-muted">{body}</p>
+                    </div>
+                  </li>
+                </Reveal>
+              )
+            })}
           </ul>
         </Container>
       </section>
