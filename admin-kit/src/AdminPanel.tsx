@@ -237,6 +237,7 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
 
   const refresh = useCallback(async () => {
     try {
@@ -269,11 +270,13 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
 
   const discounted = products.filter((p) => p.discount > 0).length
   const q = normalizeText(query.trim())
+  const inCategory = category ? products.filter((p) => p.category === category) : products
   const visible = q
-    ? products.filter((p) =>
+    ? inCategory.filter((p) =>
         [p.name, p.slug, categories.find((c) => c.key === p.category)?.label ?? p.category].some((t) => normalizeText(t ?? '').includes(q)),
       )
-    : products
+    : inCategory
+  const filtering = Boolean(q || category)
 
   return (
     <Container className="pt-8 pb-16 sm:pt-12">
@@ -282,10 +285,25 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
           <p className="text-[14px] text-ak-muted">مدیریت</p>
           <h1 className="font-ak-display mt-2 text-[32px] sm:text-[42px]">محصولات</h1>
           <p className="mt-2 text-[14px] text-ak-muted">
-            {q ? `${formatNumber(visible.length)} از ${formatNumber(products.length)} محصول` : `${formatNumber(products.length)} محصول، ${formatNumber(discounted)} مورد دارای تخفیف`}
+            {filtering
+              ? `${formatNumber(visible.length)} از ${formatNumber(products.length)} محصول`
+              : `${formatNumber(products.length)} محصول، ${formatNumber(discounted)} مورد دارای تخفیف`}
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="فیلتر دسته‌بندی"
+            className={cx(inputClass, 'w-full sm:w-44')}
+          >
+            <option value="">همه دسته‌ها</option>
+            {categories.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
           <div className="relative w-full sm:w-64 xl:w-80">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ak-faint" />
             <input
@@ -387,7 +405,9 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
           </ul>
         )}
         {!loading && visible.length === 0 && (
-          <p className="p-10 text-center text-[15px] text-ak-muted">{q ? 'محصولی با این جستجو پیدا نشد.' : 'هنوز محصولی ثبت نشده است.'}</p>
+          <p className="p-10 text-center text-[15px] text-ak-muted">
+            {q ? 'محصولی با این جستجو پیدا نشد.' : category ? 'محصولی در این دسته پیدا نشد.' : 'هنوز محصولی ثبت نشده است.'}
+          </p>
         )}
       </div>
 

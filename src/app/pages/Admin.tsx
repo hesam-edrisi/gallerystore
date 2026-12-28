@@ -131,6 +131,7 @@ function Dashboard() {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
 
   async function remove(product: Product) {
     if (!window.confirm(`محصول «${product.name}» حذف شود؟ این کار برگشت‌پذیر نیست.`)) return
@@ -148,9 +149,11 @@ function Dashboard() {
 
   const discounted = catalog.products.filter((p) => p.discount > 0).length
   const q = normalizeText(query.trim())
+  const inCategory = category ? catalog.products.filter((p) => p.category === category) : catalog.products
   const visible = q
-    ? catalog.products.filter((p) => [p.name, p.slug, categoryLabel(p.category)].some((t) => normalizeText(t ?? '').includes(q)))
-    : catalog.products
+    ? inCategory.filter((p) => [p.name, p.slug, categoryLabel(p.category)].some((t) => normalizeText(t ?? '').includes(q)))
+    : inCategory
+  const filtering = Boolean(q || category)
 
   return (
     <Container className="pt-8 sm:pt-12">
@@ -159,12 +162,25 @@ function Dashboard() {
           <p className="text-[14px] text-muted">مدیریت</p>
           <h1 className="font-display mt-2 text-[32px] sm:text-[42px]">محصولات</h1>
           <p className="mt-2 text-[14px] text-muted">
-            {q
+            {filtering
               ? `${formatNumber(visible.length)} از ${formatNumber(catalog.products.length)} محصول`
               : `${formatNumber(catalog.products.length)} محصول، ${formatNumber(discounted)} مورد دارای تخفیف`}
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="فیلتر دسته‌بندی"
+            className={`${inputClass} w-full sm:w-44`}
+          >
+            <option value="">همه دسته‌ها</option>
+            {categoryList.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
           <div className="relative w-full sm:w-64 xl:w-80">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
             <input
@@ -257,7 +273,9 @@ function Dashboard() {
           ))}
         </ul>
         {visible.length === 0 && (
-          <p className="p-10 text-center text-[15px] text-muted">{q ? 'محصولی با این جستجو پیدا نشد.' : 'هنوز محصولی ثبت نشده است.'}</p>
+          <p className="p-10 text-center text-[15px] text-muted">
+            {q ? 'محصولی با این جستجو پیدا نشد.' : category ? 'محصولی در این دسته پیدا نشد.' : 'هنوز محصولی ثبت نشده است.'}
+          </p>
         )}
       </div>
 
