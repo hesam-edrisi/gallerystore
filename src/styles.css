@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/vazirmatn';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Vazirmatn Variable', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Vazirmatn Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #f6f1ea;
+  --color-surface: #fffdf9;
+  --color-surface-2: #efe8de;
+  --color-line: #e5dcd0;
+  --color-line-strong: #d2c7b8;
+  --color-fg: #1c1a17;
+  --color-muted: #6e665c;
+  --color-faint: #9c9389;
+  --color-accent: #b4573b;
+  --color-accent-soft: #f3e2d9;
+  --color-frame: #efe9df;
+  --color-on-accent: #fffdf9;
+
+  --radius-control: 14px;
+  --radius-card: 22px;
+  --radius-image: 26px;
+  --radius-dialog: 24px;
+
+  --shadow-soft: 0 1px 2px rgb(28 26 23 / 0.05), 0 12px 40px -16px rgb(28 26 23 / 0.18);
+  --shadow-drawer: 0 0 0 1px rgb(28 26 23 / 0.05), -20px 0 60px -20px rgb(28 26 23 / 0.3);
+
+  --animate-marquee: marquee 36s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/* Dark theme: swap the same tokens so every utility follows. */
+.dark {
+  --color-bg: #14120f;
+  --color-surface: #1d1a17;
+  --color-surface-2: #282420;
+  --color-line: #302b26;
+  --color-line-strong: #433c34;
+  --color-fg: #f3ede4;
+  --color-muted: #aca296;
+  --color-faint: #7f766b;
+  --color-accent: #e07b58;
+  --color-accent-soft: #3c261d;
+  --color-frame: #221e1b;
+  --color-on-accent: #1b130f;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 40px -16px rgb(0 0 0 / 0.6);
+  --shadow-drawer: 0 0 0 1px rgb(255 255 255 / 0.06), -20px 0 60px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+    border-color: var(--color-line);
+  }
+  .round,
+  .round::before,
+  .round::after {
+    corner-shape: round;
+  }
+  html {
+    background: var(--color-bg);
+    color-scheme: light;
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-fg) 50%, transparent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+  img {
+    user-select: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Product imagery sits on a warm frame so the object floats. */
+@utility image-frame {
+  background: var(--color-frame);
+  overflow: hidden;
+}

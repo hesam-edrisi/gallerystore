@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Local SQLite database and admin uploads (the host keeps its own copies).
+backend/data/*.sqlite
+backend/data/*.sqlite-*
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/.htaccess
+
+.wrangler

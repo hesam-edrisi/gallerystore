@@ -1,0 +1,19 @@
+# Shared host (Apache) rules. Upload this file with the built site, next to
+# backend/. It sends /api/* to the PHP backend and lets the React app handle
+# the other routes (single-page app).
+Options -MultiViews
+RewriteEngine On
+
+# API requests -> backend/api.php
+RewriteRule ^api/(.*)$ backend/api.php [QSA,L]
+
+# Uploaded product images -> backend/uploads/
+RewriteRule ^uploads/(.*)$ backend/uploads/$1 [L]
+
+# Keep real files (assets, images) as they are
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else -> the app
+RewriteRule ^ index.html [L]

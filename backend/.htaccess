@@ -1,0 +1,13 @@
+# Allow only api.php to be called directly. Data, config, seed and source files
+# stay private even if the backend folder sits inside public_html.
+<FilesMatch "\.(php|sql|json|ts|md|sqlite|sqlite3|db)$">
+  Require all denied
+</FilesMatch>
+<Files "api.php">
+  Require all granted
+</Files>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^data/ - [F,L]
+  RewriteRule ^seed/ - [F,L]
+</IfModule>

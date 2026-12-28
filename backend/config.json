@@ -1,0 +1,5 @@
+{
+  "admin_password_hash": "$2y$10$wY.hjx16nsxpvj1S/WObL.DYc5W0zhgTiSyGZtxljr3KttmbI/e5S",
+  "secret": "change-this-to-a-long-random-string-9f3c7a1e5b2d4860",
+  "token_days": 7
+}
