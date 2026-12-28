@@ -25,11 +25,11 @@ export function Footer() {
   const year = lang === 'fa' ? new Intl.DateTimeFormat('fa-IR', { year: 'numeric' }).format(new Date()) : String(new Date().getFullYear())
 
   return (
-    <footer className="mt-24 border-t border-line">
-      <Container className="py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr]">
-          <div className="max-w-md">
-            <h2 className="font-display text-[28px] leading-[1.35]">{c.footer.heading}</h2>
+    <footer className="mt-24 border-t border-line lg:mt-32">
+      <Container className="py-16 lg:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+          <div className="max-w-md lg:max-w-lg">
+            <h2 className="font-display text-[28px] leading-[1.35] lg:text-[32px]">{c.footer.heading}</h2>
             <p className="mt-3 text-[15px] text-muted">{c.footer.text}</p>
             {state === 'done' ? (
               <p className="mt-6 inline-flex h-12 items-center rounded-control bg-surface-2 px-5 text-[15px]">{c.footer.done}</p>
@@ -46,7 +46,7 @@ export function Footer() {
             )}
             {state === 'error' && <p className="mt-2 text-[13px] text-accent">{c.footer.error}</p>}
           </div>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-3 gap-6 lg:gap-10">
             {c.footer.columns.map((col) => (
               <div key={col.title}>
                 <p className="text-[13px] font-medium">{col.title}</p>

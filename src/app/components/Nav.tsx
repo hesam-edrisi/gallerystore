@@ -16,7 +16,7 @@ export function Logo({ className }: { className?: string }) {
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
         <path d="M9 4c0 4-3 5-3 10a6 6 0 0 0 12 0c0-5-3-6-3-10z" />
       </svg>
-      <span className="font-display text-[24px] leading-none">{c.brand}</span>
+      <span className="font-display text-[24px] leading-none xl:text-[26px]">{c.brand}</span>
     </Link>
   )
 }
@@ -73,16 +73,16 @@ export function Nav() {
     <>
       <div className="flex h-9 items-center justify-center bg-fg px-4 text-center text-[12.5px] text-bg">{c.nav.announcement(money(FREE_SHIPPING_AT, lang))}</div>
       <header className={cx('sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur-xl' : 'bg-bg')}>
-        <div className="mx-auto grid h-16 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
-          <nav className="hidden items-center gap-1 lg:flex">
+        <div className="mx-auto grid h-16 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8 xl:h-[72px] xl:max-w-[1360px] xl:px-10 2xl:max-w-[1440px] 2xl:px-12">
+          <nav className="hidden items-center gap-1 lg:flex xl:gap-1.5">
             {c.nav.links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
                 className={({ isActive }) =>
                   cx(
-                    'inline-flex h-9 items-center rounded-[11px] px-3 text-[14px] transition-colors hover:bg-surface-2',
-                    isActive && l.to === location.pathname + location.search ? 'text-fg' : 'text-muted hover:text-fg',
+                    'inline-flex h-10 items-center rounded-[12px] px-3 text-[14px] transition-colors hover:bg-surface-2 xl:px-4 xl:text-[15px]',
+                    isActive && l.to === location.pathname + location.search ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg',
                   )
                 }
               >

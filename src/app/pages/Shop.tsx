@@ -67,11 +67,11 @@ export function Shop() {
   )
 
   return (
-    <Container className="pt-10 sm:pt-14">
+    <Container className="pt-10 sm:pt-14 lg:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[14px] text-muted">{c.shop.eyebrow}</p>
-          <h1 className="font-display mt-2 text-[34px] sm:text-[46px]">
+          <h1 className="font-display mt-2 text-[34px] sm:text-[46px] lg:text-[52px]">
             {title} <span className="text-[22px] font-normal text-faint">{formatNumber(list.length, lang)}</span>
           </h1>
         </div>
@@ -97,12 +97,12 @@ export function Shop() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-14">
+      <div className="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-[220px_1fr] lg:gap-12 xl:grid-cols-[248px_1fr] xl:gap-16">
         <aside className="hidden lg:block">
-          <div className="sticky top-24">{filters}</div>
+          <div className="sticky top-28 rounded-card border border-line bg-surface/60 p-5">{filters}</div>
         </aside>
         <div>
-          <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 xl:grid-cols-3 xl:gap-x-6">
+          <motion.div layout className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 xl:gap-x-6 xl:gap-y-14">
             <AnimatePresence mode="popLayout">
               {list.map((p, i) => (
                 <motion.div key={p.slug} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>

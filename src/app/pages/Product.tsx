@@ -60,8 +60,8 @@ export function Product() {
         {c.product.back}
       </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="grid grid-cols-[64px_1fr] gap-3 sm:gap-4">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 xl:grid-cols-[minmax(0,600px)_minmax(0,1fr)] xl:gap-20">
+        <div className="grid grid-cols-[64px_1fr] gap-3 sm:grid-cols-[72px_1fr] sm:gap-4">
           <div className="flex flex-col gap-3">
             {views.map((v, i) => (
               <button
@@ -96,9 +96,9 @@ export function Product() {
           </div>
         </div>
 
-        <div className="lg:pt-4">
+        <div className="lg:pt-4 xl:pt-8">
           <p className="text-[14px] text-muted">{categoryLabel(product.category, lang)}</p>
-          <h1 className="font-display mt-2 text-[34px] leading-[1.25] sm:text-[46px]">{product.name}</h1>
+          <h1 className="font-display mt-2 text-[34px] leading-[1.25] sm:text-[46px] xl:text-[52px]">{product.name}</h1>
           <Price product={product} size="lg" className="mt-4 items-start" />
           {product.discount > 0 && (
             <p className="mt-2 text-[13px] text-accent">
@@ -171,9 +171,9 @@ export function Product() {
       </div>
 
       {related.length > 0 && (
-        <section className="pt-24 sm:pt-32">
-          <h2 className="font-display text-[28px] sm:text-[38px]">{c.product.related}</h2>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+        <section className="pt-24 sm:pt-32 lg:pt-36">
+          <h2 className="font-display text-[28px] sm:text-[38px] lg:text-[42px]">{c.product.related}</h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 xl:gap-x-8">
             {related.map((p, i) => (
               <ProductCard key={p.slug} product={p} index={i} />
             ))}

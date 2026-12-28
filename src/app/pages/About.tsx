@@ -9,7 +9,7 @@ export function About() {
         <p className="text-[14px] text-muted">{c.about.eyebrow}</p>
         <h1 className="font-display mt-3 text-balance text-[36px] leading-[1.3] sm:text-[54px]">{c.about.title}</h1>
       </div>
-      <Reveal className="image-frame mt-12 aspect-[16/9] rounded-[32px]">
+      <Reveal className="image-frame mt-12 aspect-[16/9] rounded-[32px] lg:aspect-[21/9]">
         <img src="/images/lookbook.jpg" alt={c.about.imageAlt} className="size-full object-cover" />
       </Reveal>
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_2fr]">
@@ -25,11 +25,11 @@ export function About() {
           </ButtonLink>
         </Reveal>
       </div>
-      <dl className="mt-20 grid gap-8 border-t border-line pt-10 sm:grid-cols-3">
+      <dl className="mt-20 grid gap-8 border-t border-line pt-10 sm:grid-cols-3 lg:gap-12">
         {c.about.stats.map(([label, value]) => (
           <div key={label}>
             <dt className="text-[14px] text-muted">{label}</dt>
-            <dd className="font-display mt-2 text-[42px] leading-none">{value}</dd>
+            <dd className="font-display mt-2 text-[42px] leading-none lg:text-[54px]">{value}</dd>
           </div>
         ))}
       </dl>

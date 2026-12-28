@@ -45,7 +45,7 @@ export const inputClass =
   'h-12 w-full min-w-0 rounded-control border border-line-strong bg-surface px-4 text-[15px] text-fg placeholder:text-faint transition-colors focus:border-fg focus:outline-none'
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('mx-auto w-full max-w-[1280px] px-5 sm:px-8', className)}>{children}</div>
+  return <div className={cx('mx-auto w-full max-w-[1280px] px-5 sm:px-8 xl:max-w-[1360px] xl:px-10 2xl:max-w-[1440px] 2xl:px-12', className)}>{children}</div>
 }
 
 export function Reveal({ children, delay = 0, className, y = 20 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
@@ -67,7 +67,7 @@ export function SectionTitle({ eyebrow, title, action, className }: { eyebrow?: 
     <div className={cx('flex items-end justify-between gap-6', className)}>
       <div>
         {eyebrow && <p className="mb-2 text-[13px] text-muted">{eyebrow}</p>}
-        <h2 className="font-display text-balance text-[30px] sm:text-[40px]">{title}</h2>
+        <h2 className="font-display text-balance text-[30px] sm:text-[40px] lg:text-[44px]">{title}</h2>
       </div>
       {action}
     </div>
