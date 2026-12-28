@@ -1,4 +1,4 @@
-import { Check, Loader2, LogOut, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
+import { Check, Loader2, LogOut, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 
@@ -9,6 +9,8 @@ import { checkSession, createProduct, deleteProduct, getToken, login, setToken, 
 import { formatNumber, money } from '../lib/cart'
 import { useCatalog } from '../lib/catalog'
 import { cx } from '../lib/cx'
+
+const normalizeText = (value: string) => value.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ')
 
 const badgeOptions = [
   { value: '', label: 'بدون برچسب' },
@@ -128,6 +130,7 @@ function Dashboard() {
   const [editing, setEditing] = useState<Product | 'new' | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
 
   async function remove(product: Product) {
     if (!window.confirm(`محصول «${product.name}» حذف شود؟ این کار برگشت‌پذیر نیست.`)) return
@@ -144,6 +147,10 @@ function Dashboard() {
   }
 
   const discounted = catalog.products.filter((p) => p.discount > 0).length
+  const q = normalizeText(query.trim())
+  const visible = q
+    ? catalog.products.filter((p) => [p.name, p.slug, categoryLabel(p.category)].some((t) => normalizeText(t ?? '').includes(q)))
+    : catalog.products
 
   return (
     <Container className="pt-8 sm:pt-12">
@@ -152,13 +159,39 @@ function Dashboard() {
           <p className="text-[14px] text-muted">مدیریت</p>
           <h1 className="font-display mt-2 text-[32px] sm:text-[42px]">محصولات</h1>
           <p className="mt-2 text-[14px] text-muted">
-            {formatNumber(catalog.products.length)} محصول، {formatNumber(discounted)} مورد دارای تخفیف
+            {q
+              ? `${formatNumber(visible.length)} از ${formatNumber(catalog.products.length)} محصول`
+              : `${formatNumber(catalog.products.length)} محصول، ${formatNumber(discounted)} مورد دارای تخفیف`}
           </p>
         </div>
-        <Button onClick={() => setEditing('new')}>
-          <Plus />
-          افزودن محصول
-        </Button>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-64 xl:w-80">
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="جستجوی محصول…"
+              aria-label="جستجوی محصول"
+              className={`${inputClass} ps-10 pe-10 [&::-webkit-search-cancel-button]:hidden`}
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="پاک کردن جستجو"
+                title="پاک کردن جستجو"
+                onClick={() => setQuery('')}
+                className="absolute end-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-[10px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
+          <Button onClick={() => setEditing('new')}>
+            <Plus />
+            افزودن محصول
+          </Button>
+        </div>
       </div>
 
       {!catalog.live && (
@@ -170,7 +203,7 @@ function Dashboard() {
 
       <div className="mt-8 overflow-hidden rounded-card border border-line bg-surface">
         <ul className="divide-y divide-line">
-          {catalog.products.map((p) => (
+          {visible.map((p) => (
             <li key={p.slug} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
               <div className="image-frame size-[72px] shrink-0 rounded-[16px]">
                 <img src={p.image} alt="" className="size-full object-cover" />
@@ -223,7 +256,9 @@ function Dashboard() {
             </li>
           ))}
         </ul>
-        {catalog.products.length === 0 && <p className="p-10 text-center text-[15px] text-muted">هنوز محصولی ثبت نشده است.</p>}
+        {visible.length === 0 && (
+          <p className="p-10 text-center text-[15px] text-muted">{q ? 'محصولی با این جستجو پیدا نشد.' : 'هنوز محصولی ثبت نشده است.'}</p>
+        )}
       </div>
 
       {editing && (

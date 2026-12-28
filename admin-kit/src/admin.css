@@ -1,0 +1,80 @@
+/*
+  AdminPanel styles for Tailwind CSS v4.
+  Imported from AdminPanel.tsx. Every token uses the "ak-" prefix so it does
+  not collide with the host project's own theme.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-ak-sans: 'Vazirmatn Variable', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-ak-bg: #f6f1ea;
+  --color-ak-surface: #fffdf9;
+  --color-ak-surface-2: #efe8de;
+  --color-ak-line: #e5dcd0;
+  --color-ak-line-strong: #d2c7b8;
+  --color-ak-fg: #1c1a17;
+  --color-ak-muted: #6e665c;
+  --color-ak-faint: #9c9389;
+  --color-ak-accent: #b4573b;
+  --color-ak-accent-soft: #f3e2d9;
+  --color-ak-frame: #efe9df;
+  --color-ak-on-accent: #fffdf9;
+
+  --radius-ak-control: 14px;
+  --radius-ak-card: 22px;
+  --radius-ak-dialog: 24px;
+
+  --shadow-ak-drawer: 0 0 0 1px rgb(28 26 23 / 0.05), -20px 0 60px -20px rgb(28 26 23 / 0.3);
+}
+
+/* Dark theme: swap the same tokens, so every utility follows .dark on <html>. */
+.dark {
+  --color-ak-bg: #14120f;
+  --color-ak-surface: #1d1a17;
+  --color-ak-surface-2: #282420;
+  --color-ak-line: #302b26;
+  --color-ak-line-strong: #433c34;
+  --color-ak-fg: #f3ede4;
+  --color-ak-muted: #aca296;
+  --color-ak-faint: #7f766b;
+  --color-ak-accent: #e07b58;
+  --color-ak-accent-soft: #3c261d;
+  --color-ak-frame: #221e1b;
+  --color-ak-on-accent: #1b130f;
+
+  --shadow-ak-drawer: 0 0 0 1px rgb(255 255 255 / 0.06), -20px 0 60px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@utility font-ak-display {
+  font-family: 'Vazirmatn Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+@utility ak-image-frame {
+  background: var(--color-ak-frame);
+  overflow: hidden;
+}
+
+@layer base {
+  .admin-kit *,
+  .admin-kit *::before,
+  .admin-kit *::after {
+    border-color: var(--color-ak-line);
+  }
+  .admin-kit button,
+  .admin-kit input,
+  .admin-kit select,
+  .admin-kit textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  .admin-kit :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-ak-fg) 50%, transparent);
+    outline-offset: 2px;
+  }
+}
