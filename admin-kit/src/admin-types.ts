@@ -49,14 +49,13 @@ export const defaultCategories: Option[] = [
 
 /** برچسب‌های پیش‌فرض روی تصویر؛ با prop به نام badges عوض می‌شوند. */
 export const defaultBadges: Option[] = [
-  { value: '', label: 'بدون برچسب' },
-  { value: 'New', label: 'جدید' },
-  { value: 'Bestseller', label: 'پرفروش' },
-  { value: 'Low stock', label: 'موجودی کم' },
-].map((b) => ({ key: b.value, label: b.label }))
+  { key: '', label: 'بدون برچسب' },
+  { key: 'New', label: 'جدید' },
+  { key: 'Bestseller', label: 'پرفروش' },
+  { key: 'Low stock', label: 'موجودی کم' },
+]
 
-export const badgeLabel = (badge?: string | null) =>
-  badge === 'New' ? 'جدید' : badge === 'Bestseller' ? 'پرفروش' : badge === 'Low stock' ? 'موجودی کم' : ''
+export const badgeLabel = (badge?: string | null) => defaultBadges.find((b) => b.key === badge)?.label ?? ''
 
 /** قیمت بعد از تخفیف، گرد‌شده به تومان. */
 export const finalPrice = (product: Pick<Product, 'price' | 'discount'>) =>

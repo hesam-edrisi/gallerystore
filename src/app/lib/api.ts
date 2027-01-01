@@ -16,8 +16,12 @@ export const getToken = () => {
   }
 }
 export const setToken = (token: string) => {
-  if (token) localStorage.setItem(TOKEN_KEY, token)
-  else localStorage.removeItem(TOKEN_KEY)
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token)
+    else localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // storage may be blocked; the token just stays in memory for this page
+  }
 }
 
 async function request<T>(method: string, path: string, body?: unknown, auth = false): Promise<T> {

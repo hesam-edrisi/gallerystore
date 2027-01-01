@@ -1,10 +1,10 @@
-import { Check, Loader2, LogOut, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { Check, ChevronDown, Loader2, LogOut, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { badgeLabel, categoryLabel, categoryList, finalPrice, type Product } from '../../data/products'
+import { badgeLabel, badgeValues, categoryLabel, categoryList, finalPrice, type Product } from '../../data/products'
 import { Logo, ThemeToggle } from '../components/Nav'
-import { Button, Container, inputClass } from '../components/ui'
+import { Button, Container, inputClass, textareaClass } from '../components/ui'
 import { checkSession, createProduct, deleteProduct, getToken, login, setToken, updateProduct, uploadImage, ApiError } from '../lib/api'
 import { formatNumber, money } from '../lib/cart'
 import { useCatalog } from '../lib/catalog'
@@ -14,9 +14,7 @@ const normalizeText = (value: string) => value.toLowerCase().replace(/ي/g, 'ی'
 
 const badgeOptions = [
   { value: '', label: 'بدون برچسب' },
-  { value: 'New', label: 'جدید' },
-  { value: 'Bestseller', label: 'پرفروش' },
-  { value: 'Low stock', label: 'موجودی کم' },
+  ...badgeValues.map((b) => ({ value: b, label: badgeLabel(b) })),
 ]
 
 export function Admin() {
@@ -168,19 +166,22 @@ function Dashboard() {
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="فیلتر دسته‌بندی"
-            className={`${inputClass} w-full sm:w-44`}
-          >
-            <option value="">همه دسته‌ها</option>
-            {categoryList.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full sm:w-44">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="فیلتر دسته‌بندی"
+              className={`${inputClass} w-full appearance-none pe-10`}
+            >
+              <option value="">همه دسته‌ها</option>
+              {categoryList.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          </div>
           <div className="relative w-full sm:w-64 xl:w-80">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
             <input
@@ -210,7 +211,7 @@ function Dashboard() {
         </div>
       </div>
 
-      {!catalog.live && (
+      {!catalog.loading && !catalog.live && (
         <p className="mt-6 rounded-card border border-line bg-surface p-4 text-[13.5px] leading-relaxed text-muted">
           اتصال به بک‌اند برقرار نشد، بنابراین محصولات از داده‌های پیش‌فرض نمایش داده می‌شوند. برای استفاده از پنل، بک‌اند را اجرا کنید (راهنما در README).
         </p>
@@ -297,7 +298,7 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
   const isNew = product === null
   const [name, setName] = useState(product?.name ?? '')
   const [slug, setSlug] = useState(product?.slug ?? '')
-  const [category, setCategory] = useState<string>(product?.category ?? 'ceramics')
+  const [category, setCategory] = useState<string>(product?.category ?? categoryList[0].key)
   const [price, setPrice] = useState(product ? String(product.price) : '')
   const [discount, setDiscount] = useState(product ? String(product.discount) : '0')
   const [image, setImage] = useState(product?.image ?? '')
@@ -464,15 +465,15 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
           </Field>
 
           <Field label="توضیحات" className="sm:col-span-2">
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="w-full rounded-control border border-line-strong bg-surface px-4 py-3 text-[15px] leading-relaxed text-fg placeholder:text-faint transition-colors focus:border-fg focus:outline-none" placeholder="درباره‌ی این اثر بنویسید…" />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={cx(textareaClass, 'text-[15px]')} placeholder="درباره‌ی این اثر بنویسید…" />
           </Field>
 
           <Field label="ویژگی‌ها (هر خط یک مورد)">
-            <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} className="w-full rounded-control border border-line-strong bg-surface px-4 py-3 text-[14px] leading-relaxed text-fg placeholder:text-faint transition-colors focus:border-fg focus:outline-none" placeholder={'ارتفاع ۳۴ سانتی‌متر\nبا دست تمیز کنید'} />
+            <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={4} className={cx(textareaClass, 'text-[14px]')} placeholder={'ارتفاع ۳۴ سانتی‌متر\nبا دست تمیز کنید'} />
           </Field>
 
           <Field label="جنس و نگهداری">
-            <textarea value={materials} onChange={(e) => setMaterials(e.target.value)} rows={4} className="w-full rounded-control border border-line-strong bg-surface px-4 py-3 text-[14px] leading-relaxed text-fg placeholder:text-faint transition-colors focus:border-fg focus:outline-none" placeholder="مثلاً سرامیک سنگی با لعاب مات…" />
+            <textarea value={materials} onChange={(e) => setMaterials(e.target.value)} rows={4} className={cx(textareaClass, 'text-[14px]')} placeholder="مثلاً سرامیک سنگی با لعاب مات…" />
           </Field>
 
           <Field label="نام گزینه (اختیاری)">
@@ -504,7 +505,7 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
   )
 }
 
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <label className={className}>
       <span className="mb-1.5 block text-[13px] font-medium">{label}</span>

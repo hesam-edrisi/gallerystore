@@ -19,10 +19,16 @@ export const categoryList: { key: Category; label: string; labelEn: string }[] =
 export const categoryLabel = (key: string, lang: Lang = 'fa') =>
   (lang === 'en' ? categoryList.find((c) => c.key === key)?.labelEn : categoryList.find((c) => c.key === key)?.label) ?? key
 
-export const badgeLabel = (badge?: Badge | string | null, lang: Lang = 'fa') => {
-  if (lang === 'en') return badge === 'New' || badge === 'Bestseller' || badge === 'Low stock' ? badge : ''
-  return badge === 'New' ? 'جدید' : badge === 'Bestseller' ? 'پرفروش' : badge === 'Low stock' ? 'موجودی کم' : ''
+export const badgeValues: Badge[] = ['New', 'Bestseller', 'Low stock']
+
+const badgeLabels: Record<Badge, Record<Lang, string>> = {
+  New: { fa: 'جدید', en: 'New' },
+  Bestseller: { fa: 'پرفروش', en: 'Bestseller' },
+  'Low stock': { fa: 'موجودی کم', en: 'Low stock' },
 }
+
+export const badgeLabel = (badge?: Badge | string | null, lang: Lang = 'fa') =>
+  badge && badge in badgeLabels ? badgeLabels[badge as Badge][lang] : ''
 
 export const categories: { key: Category; label: string; labelEn: string; image: string; blurb: string; blurbEn: string }[] = [
   { key: 'ceramics', label: 'سرامیک و سفال', labelEn: 'Ceramics', image: '/images/carafe.jpg', blurb: 'چرخ‌کاری و لعاب‌کاری با دست', blurbEn: 'Thrown and glazed by hand' },

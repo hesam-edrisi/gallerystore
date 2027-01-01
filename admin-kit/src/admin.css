@@ -1,7 +1,8 @@
 /*
   AdminPanel styles for Tailwind CSS v4.
-  Imported from AdminPanel.tsx. Every token uses the "ak-" prefix so it does
-  not collide with the host project's own theme.
+  Import this file from the host project's main CSS (the file that imports
+  Tailwind), not from AdminPanel.tsx. Every token uses the "ak-" prefix so it
+  does not collide with the host project's own theme.
 */
 @custom-variant dark (&:where(.dark, .dark *));
 

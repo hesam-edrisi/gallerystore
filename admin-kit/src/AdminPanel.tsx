@@ -1,4 +1,4 @@
-import { Check, Loader2, LogOut, Moon, Pencil, Plus, Search, Sun, Trash2, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, Loader2, LogOut, Moon, Pencil, Plus, Search, Sun, Trash2, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ComponentPropsWithoutRef, type FormEvent, type ReactNode } from 'react'
 
 import { ApiError, createAdminApi, type AdminApi } from './admin-api'
@@ -57,11 +57,11 @@ export function AdminPanel({
   const api = useMemo(() => createAdminApi({ apiBase, tokenKey }), [apiBase, tokenKey])
   const [authed, setAuthed] = useState<boolean | null>(null)
   const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof document === 'undefined') return 'light'
+    const rootDark = typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
     try {
-      return document.documentElement.classList.contains('dark') || localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
+      return rootDark || localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
     } catch {
-      return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+      return rootDark ? 'dark' : 'light'
     }
   })
 
@@ -268,14 +268,11 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
     }
   }
 
+  const labelOf = (key: string) => categories.find((c) => c.key === key)?.label ?? key
   const discounted = products.filter((p) => p.discount > 0).length
   const q = normalizeText(query.trim())
   const inCategory = category ? products.filter((p) => p.category === category) : products
-  const visible = q
-    ? inCategory.filter((p) =>
-        [p.name, p.slug, categories.find((c) => c.key === p.category)?.label ?? p.category].some((t) => normalizeText(t ?? '').includes(q)),
-      )
-    : inCategory
+  const visible = q ? inCategory.filter((p) => [p.name, p.slug, labelOf(p.category)].some((t) => normalizeText(t).includes(q))) : inCategory
   const filtering = Boolean(q || category)
 
   return (
@@ -291,19 +288,22 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
           </p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="فیلتر دسته‌بندی"
-            className={cx(inputClass, 'w-full sm:w-44')}
-          >
-            <option value="">همه دسته‌ها</option>
-            {categories.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative w-full sm:w-44">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="فیلتر دسته‌بندی"
+              className={cx(inputClass, 'w-full appearance-none pe-10')}
+            >
+              <option value="">همه دسته‌ها</option>
+              {categories.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-ak-muted" />
+          </div>
           <div className="relative w-full sm:w-64 xl:w-80">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ak-faint" />
             <input
@@ -359,7 +359,7 @@ function Dashboard({ api, categories, badges }: { api: AdminApi; categories: Opt
                     {p.badge && <span className="rounded-[8px] bg-ak-accent-soft px-2 py-0.5 text-[11.5px] text-ak-accent">{badgeLabel(p.badge)}</span>}
                   </div>
                   <p className="mt-1 truncate text-[13px] text-ak-muted">
-                    {categories.find((c) => c.key === p.category)?.label ?? p.category} · <span dir="ltr">{p.slug}</span>
+                    {labelOf(p.category)} · <span dir="ltr">{p.slug}</span>
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
